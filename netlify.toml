@@ -1,0 +1,4 @@
+# Password protection for Supertools03 / toolsbaru1
+[[edge_functions]]
+  path = "/*"
+  function = "gate"
