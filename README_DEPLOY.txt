@@ -30,3 +30,23 @@ CATATAN
 - Gate memakai cookie HttpOnly, Secure, SameSite=Lax dengan token HMAC-SHA256.
 - File index.html disalin apa adanya. File userscript dipertahankan sebagai file opsional; bukan bagian sistem password.
 - Belum ada akses ke dashboard Netlify atau deployment live, jadi keberhasilan produksi hanya dapat dipastikan setelah tes Incognito di atas.
+
+PERBAIKAN 2026-12-11 — SERVER API HANYA ADMIN + TOKEN DI SERVER
+- Menu Server API dan Export Master hanya muncul pada mode Admin.
+  P3H login dengan P3H_PASSCODE; Admin login dengan P3H_ADMIN_PASSCODE
+  (atau tombol Admin di Workspace setelah login P3H).
+- URL Apps Script dan token tidak lagi ada di index.html/browser.
+  Tambahkan Environment Variables Netlify (scope Edge Functions, Production):
+  1. P3H_ADMIN_PASSCODE  = kata sandi Admin (beda dari kata sandi P3H)
+  2. GAS_WEB_APP_URL     = URL deployment Apps Script berakhiran /exec
+  3. GAS_SHARED_SECRET   = token BARU (rotasi; token lama pernah tampil
+     di halaman dan repo publik, anggap bocor)
+- Di Code.gs Google Sheets: ganti SHARED_SECRET dengan token baru yang sama
+  persis dengan GAS_SHARED_SECRET, lalu Deploy versi baru.
+- Deploy ulang Netlify. Uji: login P3H -> tidak ada menu Server API,
+  sinkronisasi dan usulan tetap jalan; tombol Admin + kata sandi Admin ->
+  menu Server API muncul; Keluar Mode Admin -> menu hilang lagi.
+- Perbaikan lain: gerbang Periksa Bukti sebelum unduh Excel bahan,
+  Unduh/Pulihkan Cadangan Draf (JSON, simpan pribadi), template impor CSV,
+  peringatan PPH wawancara PU, koreksi ejaan KHUSUS/DISEBARKAN,
+  label tombol header dan bar bawah HP lebih ringkas.

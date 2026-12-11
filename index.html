@@ -96,6 +96,14 @@
         .ws-linkbox { flex: none; display: inline-flex; align-items: center; gap: .3rem; padding: .5rem .7rem; border: 1px solid #d4af37; border-radius: .75rem; background: #fff8e1; color: #0b1f3a; font-size: .75rem; font-weight: 700; line-height: 1.1; text-decoration: none; white-space: nowrap; transition: background .15s; }
         .ws-linkbox:hover { background: #fdeeb4; }
         .ws-linkbox:focus-visible { outline: 2px solid #0b1f3a; outline-offset: 2px; }
+        body:not(.is-admin) .admin-only { display: none !important; }
+        body.is-admin #btnAdminUnlock { display: none !important; }
+        @media (min-width: 768px) { .ws-btn-label { display: inline; } }
+        @media (max-width: 639px) {
+            #ingredientActionBar .max-w-7xl { padding-top: .5rem; padding-bottom: .5rem; }
+            #ingredientActionBar button { padding-top: .45rem; padding-bottom: .45rem; }
+            body { padding-bottom: 9.5rem; }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col pb-44 md:pb-28">
@@ -139,11 +147,13 @@
                     class="ws-iconbtn"><svg id="syncIcon" class="w-4 h-4 text-gold-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
                         </svg><span class="ws-btn-label">Sinkronisasi</span></button>
-                <button id="btnOpenApiModal" type="button" title="Pengaturan Server API" aria-label="Server API"
-                    class="ws-iconbtn"><svg class="w-4 h-4 text-gold-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <button id="btnOpenApiModal" type="button" title="Pengaturan Server API (Admin)" aria-label="Server API"
+                    class="ws-iconbtn admin-only"><svg class="w-4 h-4 text-gold-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg><span class="ws-btn-label">Server API</span></button>
+                <button id="btnAdminUnlock" type="button" title="Masuk mode Admin" aria-label="Mode Admin"
+                    class="ws-iconbtn"><span class="ws-cta-label" style="display:inline">Admin</span></button>
                 <button id="btnOpenImportModal" type="button" title="Impor daftar bahan dari Excel" aria-label="Impor daftar bahan"
                     class="ws-iconbtn"><svg class="w-4 h-4 text-gold-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
@@ -165,12 +175,15 @@
                 <label id="draftPickerLabel" for="draftPicker" class="hidden text-xs font-bold text-navy">Pengajuan</label>
                 <select id="draftPicker" class="hidden workflow-input max-w-full" onchange="changeDraft(this.value)"></select>
                 <button id="btnResetDrafts" type="button" class="workflow-button" onclick="requestResetDrafts()">Reset Pengajuan</button>
+                <button type="button" class="workflow-button" onclick="downloadDraftBackup()">Unduh Cadangan Draf</button>
+                <button type="button" class="workflow-button" onclick="document.getElementById('draftBackupInput').click()">Pulihkan Cadangan</button>
+                <input id="draftBackupInput" type="file" accept=".json,application/json" class="hidden" onchange="restoreDraftBackup(this)">
                 <span id="saveStatus" class="text-xs text-slate-600" role="status">Memuat draf…</span>
             </div>
             <p class="text-xs leading-relaxed text-slate-600">Alat bantu Bahan, Mapping dan Narasi PPH.
 PU dan P3H wajib memverifikasi bukti bahan & PPH aktual,
 Pengajuan resmi tetap melalui SIHALAL.
-Jika merek bahan belum ada, klik USULKAN BAHAN (tanda +)di kanan atas <strong class="pph-important font-bold">KUSUS INTERNAL P3H DARUSSUNAH. "DILARANG DI SEBARKAN"</strong></p>
+Jika merek bahan belum ada, klik USULKAN BAHAN (tanda +) di kanan atas. <strong class="pph-important font-bold">KHUSUS INTERNAL P3H DARUSSUNAH. "DILARANG DISEBARKAN"</strong></p>
         </section>
 
         <!-- ========================================================================= -->
@@ -321,7 +334,7 @@ Jika merek bahan belum ada, klik USULKAN BAHAN (tanda +)di kanan atas <strong cl
                             </select>
                         </label>
                         <button id="btnExportMaster" type="button" title="Ekspor bahan master tab aktif ke Excel delapan kolom"
-                            class="text-xs font-semibold text-navy hover:text-gold-700 underline underline-offset-2 cursor-pointer">
+                            class="admin-only text-xs font-semibold text-navy hover:text-gold-700 underline underline-offset-2 cursor-pointer">
                             Export Master Tab Ini
                         </button>
                         <button id="btnResetDefaultData" type="button" title="Ganti daftar master pada pengajuan aktif"
@@ -399,6 +412,11 @@ Jika merek bahan belum ada, klik USULKAN BAHAN (tanda +)di kanan atas <strong cl
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 id="quickPphTitle" class="text-lg font-extrabold text-navy">Narasi Proses Produk Halal (PPH)</h2>
                     <button type="button" class="workflow-button" onclick="requestNewPhotoPph()">Produk manual baru</button>
+                </div>
+
+                <div class="rounded-xl border-2 border-amber-400 bg-amber-50 p-3.5" role="alert">
+                    <p class="text-sm font-extrabold text-amber-900">⚠ Tambahkan proses PPH asli dari wawancara dengan PU.</p>
+                    <p class="text-xs text-amber-800 mt-1">Foto dan hasil Gemini hanya draf awal. Tanyakan urutan kerja sebenarnya ke Pelaku Usaha, lalu perbaiki narasi agar sesuai proses produksi aktual sebelum disalin ke PTSP SIHALAL.</p>
                 </div>
 
                 <section class="rounded-xl border border-slate-200 p-4 space-y-2" aria-label="Impor matriks">
@@ -649,12 +667,12 @@ Jika merek bahan belum ada, klik USULKAN BAHAN (tanda +)di kanan atas <strong cl
 
             <div class="p-6 overflow-y-auto space-y-5">
                 <div class="space-y-2">
-                    <label class="block text-xs font-bold text-navy">URL Web App Google Apps Script (Deployment URL)</label>
-                    <input id="inputGasUrl" type="url"
-                        placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                    <p class="text-xs leading-relaxed text-slate-600">Khusus Admin. URL Google Apps Script dan token <strong>tidak lagi disimpan di browser atau kode halaman</strong>; keduanya dibaca server dari Environment Variables Netlify: <code class="bg-slate-100 px-1 rounded font-semibold">GAS_WEB_APP_URL</code>, <code class="bg-slate-100 px-1 rounded font-semibold">GAS_SHARED_SECRET</code>, dan <code class="bg-slate-100 px-1 rounded font-semibold">P3H_ADMIN_PASSCODE</code>. Token lama yang pernah tampil di halaman/repo publik wajib dirotasi: buat token baru, pasang nilai yang sama di Code.gs (<code class="bg-slate-100 px-1 rounded font-semibold">SHARED_SECRET</code>) dan di Netlify, lalu deploy ulang.</p>
+                    <input id="inputGasUrl" type="hidden"
+                        placeholder=""
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
                     <p class="text-[11px] text-slate-500">
-                        URL default LP3H Darussunah sudah tertanam otomatis di <code class="bg-slate-100 px-1.5 py-0.5 rounded text-navy font-semibold">DEFAULT_GAS_URL</code>.
+                        Permintaan P3H diteruskan server (proxy) dengan token dari Environment Variables; P3H tidak melihat menu ini.
                     </p>
                 </div>
 
@@ -664,7 +682,11 @@ Jika merek bahan belum ada, klik USULKAN BAHAN (tanda +)di kanan atas <strong cl
                         <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
                         </svg>
-                        <span>Simpan, Tes Koneksi &amp; Sinkronisasi</span>
+                        <span>Tes Koneksi &amp; Sinkronisasi</span>
+                    </button>
+                    <button id="btnAdminLogout" type="button"
+                        class="px-3.5 py-2.5 rounded-xl border border-amber-300 text-amber-800 hover:bg-amber-50 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                        Keluar Mode Admin
                     </button>
                     <button id="btnClearApiUrl" type="button"
                         class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-semibold text-xs sm:text-sm transition cursor-pointer">
@@ -685,7 +707,7 @@ Jika merek bahan belum ada, klik USULKAN BAHAN (tanda +)di kanan atas <strong cl
                         <li>Header baris 1 persis: <code class="bg-white px-1 rounded">nama_bahan</code>, <code class="bg-white px-1 rounded">jenis_bahan</code>, <code class="bg-white px-1 rounded">produsen</code>, <code class="bg-white px-1 rounded">negara</code>, <code class="bg-white px-1 rounded">supplier</code>, <code class="bg-white px-1 rounded">lembaga_penerbit</code>, <code class="bg-white px-1 rounded">nomor_sertifikat/registrasi</code>, <code class="bg-white px-1 rounded">masa_berlaku</code>.</li>
                         <li>Buka <strong>Ekstensi &rarr; Apps Script</strong>, ganti kode lama, lalu <strong>Deploy &rarr; Manage deployments &rarr; Edit &rarr; New version &rarr; Deploy</strong>.</li>
                         <li>Tambahkan kolom <code>id_bahan</code> berisi ID unik tetap bila tersedia. Isi nomor sertifikat sebagai teks biasa. Pertahankan nilai ID saat menyortir seluruh tabel.</li>
-                        <li>Versi baru menambahkan kolom <code>submission_id</code> pada tab usulan. Versi 2: usulan cukup nama bahan (jenis dan bukti sertifikat boleh kosong). <strong>Versi 3: wajib token</strong> (variabel <code>SHARED_SECRET</code>) agar <code>doGet</code>/<code>doPost</code> menolak permintaan tanpa token yang cocok dengan <code>API_TOKEN</code> di index.html &mdash; jangan sebarkan nilai token ini. Gunakan deployment versi ini sebelum mengirim, lalu uji dengan usulan fiktif.</li>
+                        <li>Versi baru menambahkan kolom <code>submission_id</code> pada tab usulan. Versi 2: usulan cukup nama bahan (jenis dan bukti sertifikat boleh kosong). <strong>Versi 3: wajib token</strong> (variabel <code>SHARED_SECRET</code>) agar <code>doGet</code>/<code>doPost</code> menolak permintaan tanpa token yang cocok dengan <code>GAS_SHARED_SECRET</code> di Netlify &mdash; jangan sebarkan nilai token ini, dan jangan tulis token asli ke GitHub. Gunakan deployment versi ini sebelum mengirim, lalu uji dengan usulan fiktif.</li>
                     </ol>
                     <pre id="gasCodeSnippet" class="bg-navy-900 text-emerald-300 text-[11px] font-mono p-3.5 rounded-xl overflow-x-auto max-h-48 leading-relaxed"></pre>
                 </div>
@@ -715,6 +737,8 @@ Jika merek bahan belum ada, klik USULKAN BAHAN (tanda +)di kanan atas <strong cl
                     <p class="font-mono text-[11px] leading-relaxed">
                         nama_bahan | jenis_bahan | produsen | negara | supplier | lembaga_penerbit | nomor_sertifikat/registrasi | masa_berlaku
                     </p>
+                    <button type="button" class="workflow-button mt-2" onclick="downloadImportTemplate()">Unduh Template Impor (.csv)</button>
+                    <p class="text-[11px] text-slate-500">Isi template, simpan sebagai .csv/.xlsx, lalu pilih file di bawah. Baris bermasalah ditampilkan pada daftar temuan sebelum impor disimpan.</p>
                 </div>
 
                 <div>
@@ -754,6 +778,24 @@ Jika merek bahan belum ada, klik USULKAN BAHAN (tanda +)di kanan atas <strong cl
                         Proses Impor
                     </button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL MODE ADMIN ==================== -->
+    <div id="adminModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-900/65 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200 p-6 space-y-4">
+            <div>
+                <h3 class="text-base font-bold text-slate-800">Mode Admin</h3>
+                <p class="text-sm text-slate-600 mt-1">Masukkan kata sandi Admin LP3H. Menu Server API hanya muncul setelah mode Admin aktif.</p>
+            </div>
+            <label class="block text-xs font-bold text-navy">Kata sandi Admin
+                <input id="adminPassword" type="password" autocomplete="current-password" class="workflow-input w-full mt-1.5">
+            </label>
+            <p id="adminError" class="hidden text-xs font-semibold text-rose-600" role="alert"></p>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm cursor-pointer" onclick="closeAdminModal()">Batal</button>
+                <button type="button" class="px-4 py-2 rounded-xl bg-navy hover:bg-navy-700 text-white font-semibold text-sm cursor-pointer" onclick="submitAdminUnlock()">Masuk Admin</button>
             </div>
         </div>
     </div>
@@ -828,9 +870,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
          * KONFIGURASI SERVER GOOGLE SHEETS (GOOGLE APPS SCRIPT WEB APP URL)
          * =========================================================================
          */
-        const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwt4QUs4thr5-kxnd1RiCTE8gXD-VEBIGUkng9Fg9Bhv8EDAOYpETnzfPpQmo4kiupCOA/exec";
-        // Token rahasia dicocokkan oleh Code.gs (SHARED_SECRET). Ganti di sini DAN di Code.gs bila ingin mengganti token.
-        const API_TOKEN = "fd67cfccde4fae887abb2e1ca9afbeaa";
+        const GAS_PROXY_URL = "/__api/gas"; // URL Apps Script + token hanya di server (Netlify Env)
+        // Token dicocokkan server ke Code.gs (SHARED_SECRET).
+        // token di server saja
         const ITEMS_PER_PAGE = 20;
         const MAX_PRODUCTS = 10;
 
@@ -917,7 +959,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
             { id: 'noncert-16', nama_bahan: 'Box Karton', jenis_bahan: 'Kemasan', produsen: '', negara: 'Indonesia', supplier: '', lembaga_penerbit: '', 'nomor_sertifikat/registrasi': '', masa_berlaku: '' }
         ];
 
-        const GAS_CODE_TEMPLATE = "var SHARED_SECRET = 'fd67cfccde4fae887abb2e1ca9afbeaa'; // HARUS sama persis dengan API_TOKEN di index.html\n\nvar BAHAN_HEADERS = ['nama_bahan', 'jenis_bahan', 'produsen', 'negara', 'supplier',\n  'lembaga_penerbit', 'nomor_sertifikat/registrasi', 'masa_berlaku'];\n\nfunction tokenValid(token) {\n  return typeof token === 'string' && token.length === SHARED_SECRET.length && token === SHARED_SECRET;\n}\n\nfunction jsonResponse(payload) {\n  return ContentService.createTextOutput(JSON.stringify(payload))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction readSheetRows(sheet) {\n  if (!sheet) return [];\n  var values = sheet.getDataRange().getDisplayValues();\n  var headers = values[0].map(function (value) { return value.trim(); });\n  var numberColumn = headers.indexOf('nomor_sertifikat/registrasi');\n  if (numberColumn < 0) numberColumn = headers.indexOf('nomor_sertifikat/regis');\n  var storedNumbers = numberColumn >= 0 && values.length > 1\n    ? sheet.getRange(2, numberColumn + 1, values.length - 1, 1).getValues() : [];\n  return values.slice(1).reduce(function (rows, values, index) {\n    if (!values.some(function (value) { return value.trim(); })) return rows;\n    var row = { _baris: index + 2 };\n    headers.forEach(function (key, col) {\n      if (key && key !== '__proto__' && key !== '_baris') row[key] = values[col].trim();\n    });\n    if (storedNumbers[index] && typeof storedNumbers[index][0] === 'number') row._nomor_numerik = true;\n    rows.push(row);\n    return rows;\n  }, []);\n}\n\nfunction doGet(e) {\n  try {\n    if (!tokenValid(e && e.parameter && e.parameter.token)) {\n      return jsonResponse({ status: 'error', message: 'Token tidak valid' });\n    }\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    if (!ss) throw new Error('Script tidak terikat ke Google Sheet. Buka Apps Script lewat menu Extensions di Sheet-nya.');\n    var cert = ss.getSheetByName('Master_Bahan');\n    var nonCert = ss.getSheetByName('Master_Non_Sertifikat');\n    var payload = { status: 'success', submission_version: 3 };\n    if (cert) payload.bersertifikat = readSheetRows(cert);\n    if (nonCert) payload.non_sertifikat = readSheetRows(nonCert);\n    return jsonResponse(payload);\n  } catch (err) {\n    return jsonResponse({ status: 'error', message: String(err.message) });\n  }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    var payload = JSON.parse(e.postData.contents);\n    if (!tokenValid(payload.token)) throw new Error('Token tidak valid');\n    var id = String(payload.submission_id || '');\n    if (!/^usulan-[a-fA-F0-9a-z-]{12,100}$/.test(id)) throw new Error('ID pengiriman tidak valid');\n    var category = payload.kategori_sertifikat;\n    if (['bersertifikat', 'non_sertifikat'].indexOf(category) < 0) throw new Error('Kategori sertifikat tidak valid');\n    if (!String(payload.nama_bahan || '').trim()) throw new Error('Nama bahan wajib diisi');\n    if (payload.jenis_bahan && ['Bahan', 'Kemasan', 'Cleaning Agent'].indexOf(payload.jenis_bahan) < 0) throw new Error('Jenis bahan tidak valid');\n    var isNonCert = category === 'non_sertifikat';\n    // Usulan cukup nama bahan; jenis dan bukti sertifikat dilengkapi admin saat verifikasi.\n\n    lock.waitLock(25000);\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    if (!ss) throw new Error('Script tidak terikat ke Google Sheet. Buka Apps Script lewat menu Extensions di Sheet-nya.');\n    var names = ['Usulan_P3H', 'Usulan_Non_Sertifikat'];\n    var existing = names.find(function (name) {\n      var table = ss.getSheetByName(name);\n      if (!table || table.getLastRow() < 2) return false;\n      var header = table.getRange(1, 1, 1, table.getLastColumn()).getDisplayValues()[0];\n      var column = header.indexOf('submission_id') + 1;\n      return column && !!table.getRange(2, column, table.getLastRow() - 1, 1)\n        .createTextFinder(id).matchEntireCell(true).matchCase(true).findNext();\n    });\n    if (existing) return jsonResponse({ status: 'success', duplicate: true, submission_id: id, sheet: existing });\n\n    var target = isNonCert ? names[1] : names[0];\n    var sheet = ss.getSheetByName(target) || ss.insertSheet(target);\n    var required = BAHAN_HEADERS.concat(['pengusul', 'waktu_usulan', 'submission_id']);\n    var oldWidth = sheet.getLastColumn();\n    var headers = oldWidth ? sheet.getRange(1, 1, 1, oldWidth).getDisplayValues()[0] : [];\n    // Tab lama tanpa baris judul (baris 1 sudah berisi data): sisipkan baris judul di atas, data lama tetap utuh.\n    var punyaJudul = headers.some(function (h) { return required.indexOf(String(h).trim()) >= 0; });\n    if (oldWidth && !punyaJudul) {\n      sheet.insertRowBefore(1);\n      oldWidth = 0;\n      headers = [];\n    }\n    var missing = required.filter(function (key) { return headers.indexOf(key) < 0; });\n    if (missing.length) {\n      if (oldWidth + missing.length > sheet.getMaxColumns()) {\n        sheet.insertColumnsAfter(sheet.getMaxColumns(), oldWidth + missing.length - sheet.getMaxColumns());\n      }\n      sheet.getRange(1, oldWidth + 1, 1, missing.length).setValues([missing]);\n      headers = headers.concat(missing);\n    }\n    var record = {};\n    BAHAN_HEADERS.forEach(function (key) { record[key] = String(payload[key] == null ? '' : payload[key]).trim(); });\n    if (isNonCert) BAHAN_HEADERS.slice(5).forEach(function (key) { record[key] = ''; });\n    record.pengusul = String(payload.pengusul || 'P3H Lapangan');\n    record.waktu_usulan = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');\n    record.submission_id = id;\n    var range = sheet.getRange(sheet.getLastRow() + 1, 1, 1, headers.length);\n    // Format teks biasa menjaga angka nol di depan dan mencegah isi dibaca sebagai rumus.\n    range.setNumberFormat('@');\n    range.setValues([headers.map(function (key) {\n      return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : '';\n    })]);\n    SpreadsheetApp.flush();\n    return jsonResponse({ status: 'success', submission_id: id, sheet: target });\n  } catch (err) {\n    return jsonResponse({ status: 'error', message: String(err.message) });\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\n// Uji sekali dari editor Apps Script: menulis 1 baris contoh ke Usulan_P3H. Hapus baris \"UJI HAPUS SAYA\" setelah dicek.\nfunction ujiTulisUsulan() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  Logger.log('Spreadsheet: ' + (ss ? ss.getName() : 'TIDAK TERIKAT (script berdiri sendiri)'));\n  if (ss) Logger.log('Tab: ' + ss.getSheets().map(function (s) { return s.getName(); }).join(' | '));\n  var hasil = doPost({ postData: { contents: JSON.stringify({\n    token: SHARED_SECRET,\n    submission_id: 'usulan-uji-' + Date.now(), kategori_sertifikat: 'bersertifikat',\n    nama_bahan: 'UJI HAPUS SAYA', jenis_bahan: 'Bahan', produsen: 'PT Uji', negara: 'Indonesia',\n    lembaga_penerbit: 'BPJPH', 'nomor_sertifikat/registrasi': '00410000123456',\n    masa_berlaku: '2030-12-31', pengusul: 'Uji Editor'\n  }) } });\n  Logger.log('Hasil: ' + hasil.getContent());\n  if (ss) Logger.log('Tab sesudah uji: ' + ss.getSheets().map(function (s) { return s.getName(); }).join(' | '));\n}\n";
+        const GAS_CODE_TEMPLATE = "var SHARED_SECRET = 'GANTI_DENGAN_TOKEN_BARU'; // HARUS sama persis dengan GAS_SHARED_SECRET di Netlify. Jangan unggah token asli ke GitHub.\n\nvar BAHAN_HEADERS = ['nama_bahan', 'jenis_bahan', 'produsen', 'negara', 'supplier',\n  'lembaga_penerbit', 'nomor_sertifikat/registrasi', 'masa_berlaku'];\n\nfunction tokenValid(token) {\n  return typeof token === 'string' && token.length === SHARED_SECRET.length && token === SHARED_SECRET;\n}\n\nfunction jsonResponse(payload) {\n  return ContentService.createTextOutput(JSON.stringify(payload))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction readSheetRows(sheet) {\n  if (!sheet) return [];\n  var values = sheet.getDataRange().getDisplayValues();\n  var headers = values[0].map(function (value) { return value.trim(); });\n  var numberColumn = headers.indexOf('nomor_sertifikat/registrasi');\n  if (numberColumn < 0) numberColumn = headers.indexOf('nomor_sertifikat/regis');\n  var storedNumbers = numberColumn >= 0 && values.length > 1\n    ? sheet.getRange(2, numberColumn + 1, values.length - 1, 1).getValues() : [];\n  return values.slice(1).reduce(function (rows, values, index) {\n    if (!values.some(function (value) { return value.trim(); })) return rows;\n    var row = { _baris: index + 2 };\n    headers.forEach(function (key, col) {\n      if (key && key !== '__proto__' && key !== '_baris') row[key] = values[col].trim();\n    });\n    if (storedNumbers[index] && typeof storedNumbers[index][0] === 'number') row._nomor_numerik = true;\n    rows.push(row);\n    return rows;\n  }, []);\n}\n\nfunction doGet(e) {\n  try {\n    if (!tokenValid(e && e.parameter && e.parameter.token)) {\n      return jsonResponse({ status: 'error', message: 'Token tidak valid' });\n    }\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    if (!ss) throw new Error('Script tidak terikat ke Google Sheet. Buka Apps Script lewat menu Extensions di Sheet-nya.');\n    var cert = ss.getSheetByName('Master_Bahan');\n    var nonCert = ss.getSheetByName('Master_Non_Sertifikat');\n    var payload = { status: 'success', submission_version: 3 };\n    if (cert) payload.bersertifikat = readSheetRows(cert);\n    if (nonCert) payload.non_sertifikat = readSheetRows(nonCert);\n    return jsonResponse(payload);\n  } catch (err) {\n    return jsonResponse({ status: 'error', message: String(err.message) });\n  }\n}\n\nfunction doPost(e) {\n  var lock = LockService.getScriptLock();\n  try {\n    var payload = JSON.parse(e.postData.contents);\n    if (!tokenValid(payload.token)) throw new Error('Token tidak valid');\n    var id = String(payload.submission_id || '');\n    if (!/^usulan-[a-fA-F0-9a-z-]{12,100}$/.test(id)) throw new Error('ID pengiriman tidak valid');\n    var category = payload.kategori_sertifikat;\n    if (['bersertifikat', 'non_sertifikat'].indexOf(category) < 0) throw new Error('Kategori sertifikat tidak valid');\n    if (!String(payload.nama_bahan || '').trim()) throw new Error('Nama bahan wajib diisi');\n    if (payload.jenis_bahan && ['Bahan', 'Kemasan', 'Cleaning Agent'].indexOf(payload.jenis_bahan) < 0) throw new Error('Jenis bahan tidak valid');\n    var isNonCert = category === 'non_sertifikat';\n    // Usulan cukup nama bahan; jenis dan bukti sertifikat dilengkapi admin saat verifikasi.\n\n    lock.waitLock(25000);\n    var ss = SpreadsheetApp.getActiveSpreadsheet();\n    if (!ss) throw new Error('Script tidak terikat ke Google Sheet. Buka Apps Script lewat menu Extensions di Sheet-nya.');\n    var names = ['Usulan_P3H', 'Usulan_Non_Sertifikat'];\n    var existing = names.find(function (name) {\n      var table = ss.getSheetByName(name);\n      if (!table || table.getLastRow() < 2) return false;\n      var header = table.getRange(1, 1, 1, table.getLastColumn()).getDisplayValues()[0];\n      var column = header.indexOf('submission_id') + 1;\n      return column && !!table.getRange(2, column, table.getLastRow() - 1, 1)\n        .createTextFinder(id).matchEntireCell(true).matchCase(true).findNext();\n    });\n    if (existing) return jsonResponse({ status: 'success', duplicate: true, submission_id: id, sheet: existing });\n\n    var target = isNonCert ? names[1] : names[0];\n    var sheet = ss.getSheetByName(target) || ss.insertSheet(target);\n    var required = BAHAN_HEADERS.concat(['pengusul', 'waktu_usulan', 'submission_id']);\n    var oldWidth = sheet.getLastColumn();\n    var headers = oldWidth ? sheet.getRange(1, 1, 1, oldWidth).getDisplayValues()[0] : [];\n    // Tab lama tanpa baris judul (baris 1 sudah berisi data): sisipkan baris judul di atas, data lama tetap utuh.\n    var punyaJudul = headers.some(function (h) { return required.indexOf(String(h).trim()) >= 0; });\n    if (oldWidth && !punyaJudul) {\n      sheet.insertRowBefore(1);\n      oldWidth = 0;\n      headers = [];\n    }\n    var missing = required.filter(function (key) { return headers.indexOf(key) < 0; });\n    if (missing.length) {\n      if (oldWidth + missing.length > sheet.getMaxColumns()) {\n        sheet.insertColumnsAfter(sheet.getMaxColumns(), oldWidth + missing.length - sheet.getMaxColumns());\n      }\n      sheet.getRange(1, oldWidth + 1, 1, missing.length).setValues([missing]);\n      headers = headers.concat(missing);\n    }\n    var record = {};\n    BAHAN_HEADERS.forEach(function (key) { record[key] = String(payload[key] == null ? '' : payload[key]).trim(); });\n    if (isNonCert) BAHAN_HEADERS.slice(5).forEach(function (key) { record[key] = ''; });\n    record.pengusul = String(payload.pengusul || 'P3H Lapangan');\n    record.waktu_usulan = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HH:mm:ss');\n    record.submission_id = id;\n    var range = sheet.getRange(sheet.getLastRow() + 1, 1, 1, headers.length);\n    // Format teks biasa menjaga angka nol di depan dan mencegah isi dibaca sebagai rumus.\n    range.setNumberFormat('@');\n    range.setValues([headers.map(function (key) {\n      return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : '';\n    })]);\n    SpreadsheetApp.flush();\n    return jsonResponse({ status: 'success', submission_id: id, sheet: target });\n  } catch (err) {\n    return jsonResponse({ status: 'error', message: String(err.message) });\n  } finally {\n    if (lock.hasLock()) lock.releaseLock();\n  }\n}\n\n// Uji sekali dari editor Apps Script: menulis 1 baris contoh ke Usulan_P3H. Hapus baris \"UJI HAPUS SAYA\" setelah dicek.\nfunction ujiTulisUsulan() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  Logger.log('Spreadsheet: ' + (ss ? ss.getName() : 'TIDAK TERIKAT (script berdiri sendiri)'));\n  if (ss) Logger.log('Tab: ' + ss.getSheets().map(function (s) { return s.getName(); }).join(' | '));\n  var hasil = doPost({ postData: { contents: JSON.stringify({\n    token: SHARED_SECRET,\n    submission_id: 'usulan-uji-' + Date.now(), kategori_sertifikat: 'bersertifikat',\n    nama_bahan: 'UJI HAPUS SAYA', jenis_bahan: 'Bahan', produsen: 'PT Uji', negara: 'Indonesia',\n    lembaga_penerbit: 'BPJPH', 'nomor_sertifikat/registrasi': '00410000123456',\n    masa_berlaku: '2030-12-31', pengusul: 'Uji Editor'\n  }) } });\n  Logger.log('Hasil: ' + hasil.getContent());\n  if (ss) Logger.log('Tab sesudah uji: ' + ss.getSheets().map(function (s) { return s.getName(); }).join(' | '));\n}\n";
 
         // ==================== STATE APLIKASI ====================
         let currentWorkflowStep = 1;
@@ -1519,24 +1561,14 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
         }
 
         function getActiveGasUrl() {
-            const stored = localStorage.getItem(STORAGE_URL_KEY);
-            return stored === 'offline' ? '' : clean(stored) || DEFAULT_GAS_URL;
+            // Nilai lama (URL kustom) diabaikan: semua lewat proxy server.
+            return localStorage.getItem(STORAGE_URL_KEY) === 'offline' ? '' : GAS_PROXY_URL;
         }
 
         async function getServerJson(url, options) {
             if (!url) throw new Error('Server API sedang dalam mode offline');
-            const method = (options && options.method) || 'GET';
-            let target = url;
-            let opts = options || {};
-            if (method === 'GET') {
-                target += (target.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(API_TOKEN);
-            } else if (opts.body) {
-                try {
-                    const bodyObj = JSON.parse(opts.body);
-                    bodyObj.token = API_TOKEN;
-                    opts = { ...opts, body: JSON.stringify(bodyObj) };
-                } catch (e) { /* biarkan apa adanya bila body bukan JSON */ }
-            }
+            const target = url;
+            const opts = { ...(options || {}), credentials: 'same-origin' };
             const response = await fetch(target, { ...opts, signal: AbortSignal.timeout(15000) });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
@@ -1611,7 +1643,7 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
             const url = getActiveGasUrl();
             if (!url) {
                 setConnectionStatus('offline');
-                if (!silent) showToast('Atur URL di menu Server API untuk menyinkronkan.', 'warning');
+                if (!silent) showToast('Sinkronisasi sedang offline. Hubungi Admin LP3H.', 'warning');
                 return false;
             }
             syncPending = true;
@@ -1686,7 +1718,7 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
             const configuredUrl = getActiveGasUrl();
             const url = item.delivery?.attempted ? item.delivery.url : configuredUrl;
             if (!configuredUrl || !url) {
-                showToast('Atur URL Google Apps Script di Server API.', 'warning');
+                showToast('Koneksi server belum aktif. Hubungi Admin LP3H.', 'warning');
                 return;
             }
             const sheet = item.category === 'bersertifikat' ? 'Usulan_P3H' : 'Usulan_Non_Sertifikat';
@@ -1717,7 +1749,7 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
                 const p = delivery.payload || {};
                 const dataBelumLengkap = !p.jenis_bahan || (p.kategori_sertifikat === 'bersertifikat' &&
                     ['produsen', 'lembaga_penerbit', CERT_NUMBER, 'masa_berlaku'].some(key => !String(p[key] || '').trim()));
-                if (serverVersion < 2 && dataBelumLengkap) throw new Error('Code.gs di server masih versi lama dan menolak usulan yang datanya belum lengkap. Salin Code.gs terbaru dari menu Server API, lalu Deploy versi baru.');
+                if (serverVersion < 2 && dataBelumLengkap) throw new Error('Code.gs di server masih versi lama dan menolak usulan yang datanya belum lengkap. Minta Admin memperbarui Code.gs dari menu Server API, lalu Deploy versi baru.');
                 delivery.attempted = true;
                 if (!persistDraft()) throw new Error('Gagal menyimpan status percobaan kirim');
                 const result = await postUsulanToSheets(delivery.payload, delivery.url);
@@ -1746,7 +1778,7 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
         async function submitProposalDirect(item) {
             const url = getActiveGasUrl();
             if (!url) {
-                showToast('Atur URL Google Apps Script di Server API agar usulan bisa dikirim ke admin.', 'warning');
+                showToast('Koneksi server belum aktif, usulan belum bisa dikirim. Hubungi Admin LP3H.', 'warning');
                 return;
             }
             const button = byId('btnSubmitIngredient');
@@ -2569,6 +2601,10 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
         }
 
         async function exportMasterDatabase() {
+            if (!document.body.classList.contains('is-admin')) {
+                showToast('Export Master hanya untuk Admin.', 'warning');
+                return;
+            }
             const activeList = masterForDraft().filter(item => item.category === activeTab);
             if (activeList.length === 0) {
                 showToast('Database master pada tab ini masih kosong.', 'warning');
@@ -2843,8 +2879,97 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
             }
         }
 
+        async function initRole() {
+            try {
+                const res = await fetch('/__auth/me', { credentials: 'same-origin', cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data.role === 'admin') document.body.classList.add('is-admin');
+            } catch (e) { /* file lokal/offline: tetap mode P3H, Server API tersembunyi */ }
+        }
+        function openAdminModal() {
+            byId('adminPassword').value = '';
+            byId('adminError').classList.add('hidden');
+            byId('adminModal').classList.remove('hidden');
+            byId('adminPassword').focus();
+        }
+        function closeAdminModal() { byId('adminModal').classList.add('hidden'); }
+        async function submitAdminUnlock() {
+            const err = byId('adminError');
+            try {
+                const res = await fetch('/__auth/admin', {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: byId('adminPassword').value })
+                });
+                if (!res.ok) throw new Error('Kata sandi Admin tidak cocok.');
+                document.body.classList.add('is-admin');
+                closeAdminModal();
+                showToast('Mode Admin aktif. Menu Server API ditampilkan.', 'success');
+            } catch (e) {
+                err.textContent = (e instanceof TypeError)
+                    ? 'Tidak bisa menghubungi server Admin. Buka Workspace lewat alamat Netlify (bukan file lokal), pastikan deploy terbaru sudah Published dan P3H_ADMIN_PASSCODE sudah diatur di Netlify.'
+                    : (e.message || 'Gagal masuk mode Admin.');
+                err.classList.remove('hidden');
+            }
+        }
+        async function adminLogout() {
+            try { await fetch('/__auth/admin-logout', { method: 'POST', credentials: 'same-origin' }); } catch (e) {}
+            document.body.classList.remove('is-admin');
+            closeApiModal();
+            showToast('Mode Admin dimatikan.', 'info');
+        }
+        function downloadDraftBackup() {
+            if (!persistDraft()) return;
+            const payload = { app: 'tools-p3h-darussunah', kind: 'cadangan-draf', version: 1,
+                exportedAt: new Date().toISOString(), draftBook, master };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Cadangan_Draf_P3H_' + localDateStamp() + '.json';
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast('Cadangan draf diunduh. Simpan pribadi, jangan kirim ke grup.', 'success');
+        }
+        async function restoreDraftBackup(input) {
+            const file = input.files && input.files[0];
+            input.value = '';
+            if (!file) return;
+            try {
+                const data = JSON.parse(await file.text());
+                const book = data && data.draftBook;
+                if (!book || !Array.isArray(book.ids) || !book.ids.length || !book.drafts ||
+                    !book.ids.every(id => book.drafts[id] && typeof book.drafts[id] === 'object')) {
+                    throw new Error('File bukan cadangan draf Tools P3H yang valid.');
+                }
+                openConfirmModal('Pulihkan cadangan draf?',
+                    'Draf di browser ini akan diganti isi cadangan (' + book.ids.length + ' pengajuan). Unduh cadangan dulu bila draf sekarang masih diperlukan.',
+                    () => {
+                        try {
+                            writeDraftBook(book);
+                            draftBook = book;
+                            if (data.master && Array.isArray(data.master.items)) { master = data.master; persistMaster(); }
+                            hydrateDraft(book.ids.includes(book.active) ? book.active : book.ids[0]);
+                            persistDraft();
+                            renderTable();
+                            switchWorkflowStep(1);
+                            showToast('Cadangan draf berhasil dipulihkan.', 'success');
+                        } catch (err) { showToast('Pulihkan gagal: ' + err.message, 'error'); }
+                    });
+            } catch (err) { showToast(err.message, 'error'); }
+        }
+        function downloadImportTemplate() {
+            const rows = [BPJPH_HEADERS.join(','),
+                'CONTOH HAPUS BARIS INI,Bahan,PT Contoh,Indonesia,Toko Contoh,BPJPH,ID00000000000000000,2030-01-01'];
+            const blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'Template_Impor_Bahan_P3H.csv';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
         function openApiModal() {
-            document.getElementById('inputGasUrl').value = getActiveGasUrl();
+            if (!document.body.classList.contains('is-admin')) { openAdminModal(); return; }
             document.getElementById('gasCodeSnippet').textContent = GAS_CODE_TEMPLATE;
             document.getElementById('apiModal').classList.remove('hidden');
         }
@@ -2854,14 +2979,10 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
         }
 
         async function handleTestAndSyncApi() {
-            const url = document.getElementById('inputGasUrl').value.trim();
-            if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url)) {
-                showToast('Masukkan URL deployment Google Apps Script yang berakhiran /exec.', 'warning');
-                return;
-            }
-            localStorage.setItem(STORAGE_URL_KEY, url);
+            localStorage.removeItem(STORAGE_URL_KEY); // keluar dari mode offline
             const ok = await syncFromGoogleSheets(false);
             if (ok) closeApiModal();
+            else showToast('Cek Environment Variables Netlify: GAS_WEB_APP_URL dan GAS_SHARED_SECRET, lalu deploy ulang.', 'warning');
         }
 
         function openImportModal() {
@@ -3023,6 +3144,9 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
 
             document.getElementById('btnSyncSheets').addEventListener('click', () => syncFromGoogleSheets(false));
             document.getElementById('btnOpenApiModal').addEventListener('click', openApiModal);
+            document.getElementById('btnAdminUnlock').addEventListener('click', openAdminModal);
+            document.getElementById('btnAdminLogout').addEventListener('click', adminLogout);
+            document.getElementById('adminPassword').addEventListener('keydown', e => { if (e.key === 'Enter') submitAdminUnlock(); });
             document.getElementById('btnOpenImportModal').addEventListener('click', openImportModal);
             document.getElementById('btnOpenAddModal').addEventListener('click', openAddModal);
             document.getElementById('btnExportMaster').addEventListener('click', exportMasterDatabase);
@@ -3031,9 +3155,9 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
             document.getElementById('btnTestAndSync').addEventListener('click', handleTestAndSyncApi);
             document.getElementById('btnClearApiUrl').addEventListener('click', () => {
                 localStorage.setItem(STORAGE_URL_KEY, 'offline');
-                byId('inputGasUrl').value = DEFAULT_GAS_URL;
+                /* URL tidak lagi di klien */
                 setConnectionStatus('offline', 'Mode Offline Cache');
-                showToast('URL kustom dihapus. Aplikasi berjalan dalam Mode Offline Cache.', 'info');
+                showToast('Aplikasi berjalan dalam Mode Offline Cache. Aktifkan lagi lewat Tes Koneksi & Sinkronisasi (Admin).', 'info');
             });
             document.getElementById('btnCopyGasCode').addEventListener('click', () => {
                 copyTextFallback(GAS_CODE_TEMPLATE, null, 'Kode Code.gs berhasil disalin.');
@@ -3053,6 +3177,7 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
                     closeIngredientModal();
                     closeImportModal();
                     closeApiModal();
+                    closeAdminModal();
                     closeConfirmModal();
                 }
             });
@@ -3062,6 +3187,7 @@ Narasi Proses Produk Halal/Cara membuat produk (langsung siap salin, maksimal 10
         window.addEventListener('DOMContentLoaded', () => {
             loadLocalState();
             bindEvents();
+            initRole();
             renderTable();
             updateStepBadges();
 
